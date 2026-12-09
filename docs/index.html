@@ -314,10 +314,10 @@ function audio() {
   return ctx;
 }
 function unlockAudio() { if (alarmSrc) audio().resume(); else audio().suspend(); }
-// One beat at 115.6 BPM, the same as the iOS app, played on a loop, in triplets: F#4 for one, fading to 9/14,
-// then B3 for two, fading to 4/14. A thin square wave (12.5% duty) gives the old handheld-game sound.
+// One beat at 100 BPM, the same as the iOS app, played on a loop, in triplets: F#4 for one, fading to 9/14,
+// then B3 for two, fading to 4/14. A triangle wave gives a soft old handheld-game sound.
 function alarmBuffer(c) {
-  const rate = c.sampleRate, third = 60 / 115.6 / 3, duty = 0.125; // a third of a beat
+  const rate = c.sampleRate, third = 60 / 100 / 3; // a third of a beat
   const notes = [{ pitch: 369.99, start: 0, len: third, fadeTo: 9 / 14 }, { pitch: 246.94, start: third, len: 2 * third, fadeTo: 4 / 14 }];
   const buf = c.createBuffer(1, Math.round(rate * 3 * third), rate), out = buf.getChannelData(0);
   for (let i = 0; i < out.length; i++) {
@@ -325,7 +325,7 @@ function alarmBuffer(c) {
     if (!n) continue;
     const local = t - n.start, edge = Math.min(1, local / 0.003, (n.len - local) / 0.003); // soften the clicks
     const level = 1 - (1 - n.fadeTo) * local / n.len;
-    out[i] = 0.04 * edge * level * ((local * n.pitch) % 1 < duty ? 1 : -1);
+    out[i] = 0.035 * edge * level * (1 - 4 * Math.abs((local * n.pitch + 0.25) % 1 - 0.5));
   }
   return buf;
 }
