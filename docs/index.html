@@ -125,6 +125,10 @@ button {
   border: 2px solid var(--surface); background: var(--surface); color: var(--ink);
 }
 button:hover:not(:disabled) { border-color: var(--accent); }
+/* Feedback on press, not release; no double-tap zoom when "Next" is tapped twice quickly. */
+button, .seg label { touch-action: manipulation; }
+button { transition: transform 100ms ease-out; }
+button:active:not(:disabled) { transform: scale(.97); }
 /* The main action is two rows tall: the height of the row below, twice, plus the gap. */
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; flex: 1; min-height: calc(88px + .5rem); font-size: 1.25rem; }
 button.primary:hover:not(:disabled) { border-color: var(--ink); }
@@ -156,6 +160,13 @@ button:disabled, button.primary:disabled {
   .chip { padding: .15rem .3rem; flex-direction: row; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Increase Contrast: darker secondary text, and disabled buttons at full strength with a visible outline. */
+@media (prefers-contrast: more) {
+  :root { --muted: #3A4641; }
+  button:disabled, button.primary:disabled { opacity: 1; border-color: var(--muted); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --muted: #B5C4BE; } }
+@media (prefers-contrast: more) { :root[data-theme="dark"] { --muted: #B5C4BE; } }
 </style>
 </head>
 <body>
